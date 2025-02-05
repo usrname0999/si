@@ -22,6 +22,7 @@ import { useRouterStore } from "./router.store";
 import handleStoreError from "./errors";
 import { useStatusStore } from "./status.store";
 import { useFeatureFlagsStore } from "./feature_flags.store";
+import { useHeimdall } from "./realtime/heimdall.store";
 
 const toast = useToast();
 
@@ -477,6 +478,17 @@ export function useChangeSetsStore() {
           {
             eventType: "ChangeSetStatusChanged",
             callback: async (data) => {
+              if (
+                [
+                  ChangeSetStatus.Abandoned,
+                  ChangeSetStatus.Applied,
+                  ChangeSetStatus.Closed,
+                ].includes(data.changeSet.status) &&
+                data.changeSet.id !== this.headChangeSetId
+              ) {
+                const heimdall = useHeimdall();
+                heimdall.prune(workspacePk, data.changeSet.id);
+              }
               // If I'm the one who requested this change set - toast that it's been approved/rejected/etc.
               if (
                 data.changeSet.mergeRequestedByUserId === authStore.user?.pk
@@ -511,6 +523,11 @@ export function useChangeSetsStore() {
           {
             eventType: "ChangeSetAbandoned",
             callback: async (data) => {
+              if (data.changeSetId !== this.headChangeSetId) {
+                const heimdall = useHeimdall();
+                heimdall.prune(workspacePk, data.changeSetId);
+              }
+
               const changeSetName = this.selectedChangeSet?.name;
               if (data.changeSetId === this.selectedChangeSetId) {
                 if (this.headChangeSetId) {
@@ -554,9 +571,12 @@ export function useChangeSetsStore() {
               const { changeSetId, userPk, toRebaseChangeSetId } = data;
               const changeSet = this.changeSetsById[changeSetId];
               if (changeSet) {
-                if (changeSet.id !== this.headChangeSetId)
+                if (changeSet.id !== this.headChangeSetId) {
                   // never set HEAD to Applied
                   changeSet.status = ChangeSetStatus.Applied;
+                  const heimdall = useHeimdall();
+                  heimdall.prune(workspacePk, changeSet.id);
+                }
                 if (this.selectedChangeSet?.id === changeSetId) {
                   this.postApplyActor = userPk;
                 }

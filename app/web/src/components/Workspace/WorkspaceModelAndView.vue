@@ -141,6 +141,7 @@ import { useAssetStore } from "@/store/asset.store";
 import { useFuncStore } from "@/store/func/funcs.store";
 import { useAuthStore } from "@/store/auth.store";
 import FloatingConnectionMenu from "@/components/ModelingView/FloatingConnectionMenu.vue";
+import { useHeimdall } from "@/store/realtime/heimdall.store";
 import LeftPanelDrawer from "../LeftPanelDrawer.vue";
 import ModelingDiagram from "../ModelingDiagram/ModelingDiagram.vue";
 import AssetPalette from "../AssetPalette.vue";
@@ -278,6 +279,18 @@ onBeforeMount(async () => {
     );
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     authStore.LIST_WORKSPACE_USERS(changeSetsStore.selectedWorkspacePk!);
+  }
+
+  if (
+    changeSetsStore.selectedWorkspacePk &&
+    changeSetsStore.selectedChangeSetId
+  ) {
+    const heimdall = useHeimdall();
+    heimdall.niflheim(
+      changeSetsStore.selectedWorkspacePk,
+      changeSetsStore.selectedChangeSetId,
+    );
+    // await heimdall.fullDiagnosticTest();
   }
 });
 

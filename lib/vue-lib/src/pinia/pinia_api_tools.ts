@@ -173,7 +173,7 @@ type OptimisticFn = (requestUlid: RequestUlid) => OptimisticReturn;
 export type URLPattern = Array<
   string | Record<string, string | undefined | null>
 >;
-const describePattern = (pattern: URLPattern): [string, string] => {
+export const describePattern = (pattern: URLPattern): [string, string] => {
   const _url: string[] = [];
   const _urlName: string[] = [];
   pattern.forEach((p) => {
@@ -257,6 +257,7 @@ export const initPiniaApiToolkitPlugin = (config: { api: AxiosInstance }) => {
     store,
     options: storeOptions,
   }: PiniaPluginContext) => {
+    if (store.$id === "heimdall") return;
     /* eslint-disable no-param-reassign */
 
     // bail if plugin already called - not sure if necessary but previous pinia version needed it

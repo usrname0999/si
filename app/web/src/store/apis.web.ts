@@ -16,7 +16,6 @@ import UnscheduledDowntime from "@/components/toasts/UnscheduledDowntime.vue";
 let apiUrl: string;
 if (import.meta.env.VITE_API_PROXY_PATH)
   apiUrl = `${window.location.origin}${import.meta.env.VITE_API_PROXY_PATH}`;
-else if (import.meta.env.VITE_API_URL) apiUrl = import.meta.env.VITE_API_URL;
 else throw new Error("Invalid API env var config");
 export const API_HTTP_URL = apiUrl;
 
@@ -30,8 +29,7 @@ export const sdfApiInstance = Axios.create({
   baseURL: API_HTTP_URL,
 });
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-if (typeof window !== "undefined") (window as any).sdf = sdfApiInstance;
-function injectBearerTokenAuth(config: InternalAxiosRequestConfig) {
+export function injectBearerTokenAuth(config: InternalAxiosRequestConfig) {
   // inject auth token from the store as a custom header
   const authStore = useAuthStore();
   config.headers = config.headers || {};
@@ -44,6 +42,9 @@ function injectBearerTokenAuth(config: InternalAxiosRequestConfig) {
 }
 
 sdfApiInstance.interceptors.request.use(injectBearerTokenAuth);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+if (typeof window !== "undefined") (window as any).sdf = sdfApiInstance;
 
 async function handleForcedChangesetRedirection(response: AxiosResponse) {
   if (response.headers.force_change_set_id) {
