@@ -42,34 +42,34 @@ this in your Diagram:
 
 ![Create Loadbalancer](./aws-ecs/create-loadbalancer.png)
 
-Add a `Loadbalancer` to your `VPC How-to` vpc frame.
+Add a `AWS::ElasticLoadBalancingV2::LoadBalancer` to your `VPC How-to` vpc frame.
 
-Set the Component type to be `Configuration Frame (down)`.
+Set the Component type to `Down Frame`.
 
 Set the Component name to `application-alb`.
 
-Set the `LbName` to `application-alb`.
+Set the `Name` to `application-alb`.
 
-Set the `IpAddressType` to be `ipv4`.
+Set the `IpAddressType` to `ipv4`.
 
-Set the `LbType` to be `application`.
+Set the `Type` to `application`.
 
-Set the `Scheme` to be `internet-facing`.
+Set the `Scheme` to `internet-facing`.
 
-Connect the `Subnet ID` Output Socket of each of the public subnet Components to
-the `Subnet ID` Input Socket of the `application-alb` Component.
+Connect the `Subnet Id` Output Socket of each of the public subnet Components to
+the `Subnets` Input Socket of the `application-alb` Component.
 
 ### Create a Security Group Component for the Loadbalancer
 
 ![Create Security Group](./aws-ecs/create-ec2-security-group.png)
 
-Add a `Security Group` to your `VPC How-to` vpc frame.
+Add a `AWS::EC2::SecurityGroup` to your `VPC How-to` vpc frame.
 
 Set the Component name to `alb-sg`.
 
 Set the `GroupName` to `alb-sg`.
 
-Set the `Description` to be `Security Group to allow access to the Loadbalancer`
+Set the `GroupDescription` to be `Security Group to allow access to the Loadbalancer`
 
 Connect the `Security Group ID` Output Socket of `alb-sg` Component to the
 `Security Group ID` Input Socket of the `application-alb` frame.
