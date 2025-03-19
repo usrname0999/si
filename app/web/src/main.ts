@@ -55,7 +55,10 @@ sdk.start();
 // this is for joi - because we are importing the source rather than the default build made for the browser
 globalThis.Buffer = Buffer;
 
-const app = createApp(App);
+const app = createApp({
+  components: { App },
+  template: "<Suspense><App /></Suspense>",
+});
 
 app.use(createHead());
 app.use(router);

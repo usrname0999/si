@@ -31,13 +31,14 @@ import SiLogoUrlLight from "@si/vue-lib/brand-assets/si-logo-symbol-white-bg.svg
 import SiLogoUrlDark from "@si/vue-lib/brand-assets/si-logo-symbol-black-bg.svg?url";
 import { useHead } from "@vueuse/head";
 import { useRoute } from "vue-router";
+import { useQueryClient } from "@tanstack/vue-query";
 import { useCustomFontsLoadedProvider } from "./utils/useFontLoaded";
 import { useAuthStore } from "./store/auth.store";
 import { useWorkspacesStore } from "./store/workspaces.store";
 import { useRealtimeStore } from "./store/realtime/realtime.store";
 import CachedAppNotification from "./components/CachedAppNotification.vue";
 import { APP_MINIMUM_WIDTH } from "./main";
-import { useHeimdall } from "./store/realtime/heimdall.store";
+import * as heimdall from "./store/realtime/heimdall";
 
 // this TS magic means that when you call Object.entries
 // the "key" will retain its type and will not just be defaulted to "string"
@@ -118,10 +119,9 @@ const selectedWorkspace = computed(() => workspacesStore.selectedWorkspace);
 // initialize the realtime store - which will watch for auth and open/close websocket
 const _realtimeStore = useRealtimeStore();
 // get this started as early as possible
-try {
-  const _heimdall = useHeimdall();
-} catch (_err) {
-  // let auth connect through
+if (authStore.selectedOrDefaultAuthToken) {
+  const queryClient = useQueryClient();
+  await heimdall.init(authStore.selectedOrDefaultAuthToken, queryClient);
 }
 </script>
 

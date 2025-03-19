@@ -141,7 +141,7 @@ import { useAssetStore } from "@/store/asset.store";
 import { useFuncStore } from "@/store/func/funcs.store";
 import { useAuthStore } from "@/store/auth.store";
 import FloatingConnectionMenu from "@/components/ModelingView/FloatingConnectionMenu.vue";
-import { useHeimdall } from "@/store/realtime/heimdall.store";
+import * as heimdall from "@/store/realtime/heimdall";
 import LeftPanelDrawer from "../LeftPanelDrawer.vue";
 import ModelingDiagram from "../ModelingDiagram/ModelingDiagram.vue";
 import AssetPalette from "../AssetPalette.vue";
@@ -282,15 +282,17 @@ onBeforeMount(async () => {
   }
 
   if (
+    heimdall.initCompleted.value &&
     changeSetsStore.selectedWorkspacePk &&
     changeSetsStore.selectedChangeSetId
   ) {
-    const heimdall = useHeimdall();
     heimdall.niflheim(
       changeSetsStore.selectedWorkspacePk,
       changeSetsStore.selectedChangeSetId,
     );
     // await heimdall.fullDiagnosticTest();
+  } else {
+    throw new Error("bifrost is down");
   }
 });
 

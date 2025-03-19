@@ -95,7 +95,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { ChangeSetId } from "@/api/sdf/dal/change_set";
 import { useViewsStore } from "@/store/views.store";
 import SidebarSubpanelTitle from "@/components/SidebarSubpanelTitle.vue";
-import { useHeimdall } from "@/store/realtime/heimdall.store";
+import { bifrost, odin, makeKey, makeArgs } from "@/store/realtime/heimdall";
 import { useFeatureFlagsStore } from "@/store/feature_flags.store";
 import { ViewDescription } from "@/api/sdf/dal/views";
 import { BifrostView, BifrostViewList } from "@/workers/types/dbinterface";
@@ -104,7 +104,6 @@ import ViewCard from "./ViewCard.vue";
 const props = defineProps<{ changeSetId: ChangeSetId | undefined }>();
 
 const viewStore = useViewsStore();
-const { bifrost, odin, makeKey, makeArgs } = useHeimdall();
 const ffStore = useFeatureFlagsStore();
 
 const emit = defineEmits<{
@@ -184,7 +183,10 @@ const bifrostCreate = () => {
 const filteredViews = computed<ViewDescription[] | BifrostView[]>(() => {
   if (ffStore.FRONTEND_ARCH_VIEWS) {
     let data: BifrostView[] = [];
-    if (viewListOverBifrost.isError.value) return data;
+    if (viewListOverBifrost.isError.value) {
+      // eslint-disable-next-line @typescript-eslint/no-throw-literal
+      throw viewListOverBifrost.error;
+    }
 
     if (viewListOverBifrost.data.value)
       data = viewListOverBifrost.data.value.views;

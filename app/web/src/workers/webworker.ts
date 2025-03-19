@@ -589,7 +589,7 @@ const mjolnir = async (
       params,
     });
   } catch (err) {
-    error("MJOLNIR 404", params, err);
+    error("MJOLNIR 404", url, params, err);
     return;
   }
   if (!req) throw new Error("Impossible...");
@@ -792,7 +792,9 @@ const dbInterface: DBInterface = {
     let apiUrl: string;
     if (import.meta.env.VITE_API_PROXY_PATH) {
       // eslint-disable-next-line no-restricted-globals
-      apiUrl = `${location.host}${import.meta.env.VITE_API_PROXY_PATH}`;
+      apiUrl = `${location.protocol}//${location.host}${
+        import.meta.env.VITE_API_PROXY_PATH
+      }`;
     } else throw new Error("Invalid API env var config");
     const API_HTTP_URL = apiUrl;
 
@@ -884,11 +886,11 @@ const dbInterface: DBInterface = {
   },
 
   async bifrostClose() {
-    socket.close();
+    if (socket) socket.close();
   },
 
   async bifrostReconnect() {
-    socket.reconnect();
+    if (socket) socket.reconnect();
   },
 
   async addListenerBustCache(cb: BustCacheFn) {
@@ -907,6 +909,7 @@ const dbInterface: DBInterface = {
     const row = await db.exec({
       sql: "select change_set_id from changesets where workspace_id = ? and change_set_id = ?",
       returnValue: "resultRows",
+      bind: [workspaceId, changeSetId],
     });
     const cId = oneInOne(row);
     return cId === changeSetId;

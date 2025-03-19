@@ -22,7 +22,7 @@ import { useRouterStore } from "./router.store";
 import handleStoreError from "./errors";
 import { useStatusStore } from "./status.store";
 import { useFeatureFlagsStore } from "./feature_flags.store";
-import { useHeimdall } from "./realtime/heimdall.store";
+import * as heimdall from "./realtime/heimdall";
 
 const toast = useToast();
 
@@ -486,7 +486,6 @@ export function useChangeSetsStore() {
                 ].includes(data.changeSet.status) &&
                 data.changeSet.id !== this.headChangeSetId
               ) {
-                const heimdall = useHeimdall();
                 heimdall.prune(workspacePk, data.changeSet.id);
               }
               // If I'm the one who requested this change set - toast that it's been approved/rejected/etc.
@@ -524,7 +523,6 @@ export function useChangeSetsStore() {
             eventType: "ChangeSetAbandoned",
             callback: async (data) => {
               if (data.changeSetId !== this.headChangeSetId) {
-                const heimdall = useHeimdall();
                 heimdall.prune(workspacePk, data.changeSetId);
               }
 
@@ -574,7 +572,6 @@ export function useChangeSetsStore() {
                 if (changeSet.id !== this.headChangeSetId) {
                   // never set HEAD to Applied
                   changeSet.status = ChangeSetStatus.Applied;
-                  const heimdall = useHeimdall();
                   heimdall.prune(workspacePk, changeSet.id);
                 }
                 if (this.selectedChangeSet?.id === changeSetId) {
