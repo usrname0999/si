@@ -17,9 +17,8 @@ import {
   ATTR_SERVICE_NAME,
   ATTR_SERVICE_VERSION,
 } from "@opentelemetry/semantic-conventions";
-import { URLPattern, describePattern } from "@si/vue-lib/pinia";
+import { URLPattern, describePattern } from "@si/vue-lib";
 import Axios, { AxiosInstance, InternalAxiosRequestConfig } from "axios";
-import { WorkspacePk } from "@/store/workspaces.store";
 import { ChangeSetId } from "@/api/sdf/dal/change_set";
 import { nonNullable } from "@/utils/typescriptLinter";
 import {
@@ -637,7 +636,7 @@ const removeOldSnapshot = async () => {
 };
 
 const pruneAtomsForClosedChangeSet = async (
-  workspaceId: WorkspacePk,
+  workspaceId: string,
   changeSetId: ChangeSetId,
 ) => {
   await tracer.startActiveSpan("pruneClosedChangeSet", async (span) => {

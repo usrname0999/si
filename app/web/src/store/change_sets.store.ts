@@ -1,9 +1,10 @@
 import { defineStore } from "pinia";
 import * as _ from "lodash-es";
 import { watch } from "vue";
-import { ApiRequest, addStoreHooks, URLPattern } from "@si/vue-lib/pinia";
+import { ApiRequest, addStoreHooks } from "@si/vue-lib/pinia";
 import { useToast } from "vue-toastification";
 import { ulid } from "ulid";
+import { URLPattern } from "@si/vue-lib";
 import {
   ChangeSet,
   ChangeSetId,
