@@ -244,7 +244,7 @@ test-log = { version = "0.2.16", default-features = false, features = [
 thiserror = "2.0.6"
 thread-priority = "1.2.0"
 time = "0.3.37"
-tokio = { version = "1.42.0", features = ["full"] }
+tokio = { version = "1.46.1", features = ["full"] }
 tokio-postgres = { version = "0.7.12", features = [
     "runtime",
     "with-chrono-0_4",
@@ -267,7 +267,7 @@ tower-http = { version = "0.4.4", features = [
 ] } # todo: pinning back to 0.4.4, upgrade this alongside hyper/http/axum/tokio-tungstenite
 tracing = { version = "0.1.41" }
 tracing-opentelemetry = "0.27.0"
-tracing-subscriber = { version = "0.3.19", features = [
+tracing-subscriber = { version = "0.3.20", features = [
     "env-filter",
     "json",
     "std",
